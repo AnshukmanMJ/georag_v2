@@ -1,16 +1,14 @@
-# Byte-compiled / optimized / DLL files
+
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# Environments
 .env
 .venv
 env/
 venv/
 
-# Deep Learning weights, indices, and checkpoints
 *.pt
 *.pth
 *.bin
