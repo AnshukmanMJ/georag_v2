@@ -1,0 +1,11 @@
+torch
+torchvision
+transformers
+sentence-transformers
+chromadb
+langchain
+langchain-google-genai
+pillow
+pandas
+tqdm
+requests
