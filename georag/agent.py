@@ -5,7 +5,7 @@ from langchain_openai import ChatOpenAI
 from georag.indexer import GeoRAGIndexer
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-NEMOTRON_MODEL      = "nvidia/nemotron-4-340b-instruct"
+NEMOTRON_MODEL      = "meta-llama/llama-3.1-8b-instruct:free"
 
 class GeoRAGAgent:
     def __init__(self, model_path=None, persist_directory="./chroma_db", api_key=None):
