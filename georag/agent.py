@@ -4,21 +4,21 @@ from langchain.agents import initialize_agent, Tool, AgentType
 from langchain_openai import ChatOpenAI
 from georag.indexer import GeoRAGIndexer
 
-NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-NEMOTRON_MODEL  = "nvidia/nemotron-4-340b-instruct"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+NEMOTRON_MODEL      = "nvidia/nemotron-4-340b-instruct"
 
 class GeoRAGAgent:
-    def __init__(self, model_path=None, persist_directory="./chroma_db", nvidia_api_key=None):
+    def __init__(self, model_path=None, persist_directory="./chroma_db", api_key=None):
         self.indexer = GeoRAGIndexer(model_path, persist_directory)
 
-        api_key = nvidia_api_key or os.environ.get("NVIDIA_API_KEY")
+        api_key = api_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("NVIDIA_API_KEY")
         if not api_key:
-            print("Warning: NVIDIA_API_KEY not found in environment variables.")
+            print("Warning: OPENROUTER_API_KEY not found in environment variables.")
 
         self.llm = ChatOpenAI(
             model=NEMOTRON_MODEL,
             openai_api_key=api_key,
-            openai_api_base=NVIDIA_BASE_URL,
+            openai_api_base=OPENROUTER_BASE_URL,
             temperature=0.1,
             max_tokens=2048,
         )
