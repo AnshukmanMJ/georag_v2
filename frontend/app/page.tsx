@@ -6,12 +6,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 
 type JobStatus = "running" | "completed" | "failed";
 
-interface SearchResult {
-  id: string;
-  type: "image" | "text";
-  source: string;
-  content?: string;
-  score: number;
+interface IndexStats {
+  total_documents: number;
+  image_count: number;
+  text_count: number;
+  index_ready: boolean;
 }
 
 interface JobResult {
@@ -138,6 +137,7 @@ export default function Page() {
   const [copied,  setCopied]  = useState(false);
   const [phase,   setPhase]   = useState<"idle" | "submitting" | "running" | "done">("idle");
   const [error,   setError]   = useState<string | null>(null);
+  const [stats,   setStats]   = useState<IndexStats | null>(null);
 
   const pollRef  = useRef<ReturnType<typeof setInterval> | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -148,6 +148,18 @@ export default function Page() {
   }, []);
 
   useEffect(() => () => stopPolling(), [stopPolling]);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await fetch(`${API_URL}/stats`);
+        if (res.ok) setStats(await res.json());
+      } catch { /* backend not ready yet */ }
+    };
+    fetchStats();
+    const interval = setInterval(fetchStats, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   const poll = useCallback(async (id: string) => {
     try {
@@ -236,6 +248,25 @@ export default function Page() {
                 earth observation reports. Powered by Nemotron-4 340B.
               </p>
             </div>
+
+            {/* Index stats bar */}
+            {stats && (
+              <div className="mb-5 flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#1a1a1a] bg-[#0a0a0a]">
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: stats.index_ready ? "#4ade80" : "#f87171" }}
+                />
+                <span className="mono text-[11px] text-[#444]">
+                  Index: {stats.total_documents} docs
+                  {stats.text_count > 0 && ` · ${stats.text_count} text`}
+                  {stats.image_count > 0 && ` · ${stats.image_count} images`}
+                </span>
+                <span className="flex-1" />
+                <span className="mono text-[10px]" style={{ color: stats.index_ready ? "#4ade80" : "#f87171" }}>
+                  {stats.index_ready ? "ready" : "indexing…"}
+                </span>
+              </div>
+            )}
 
             {error && (
               <div className="mb-4 p-3 bg-[#f87171]/10 border border-[#f87171]/30 rounded-lg">
