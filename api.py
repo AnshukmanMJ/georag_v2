@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from georag.agent import GeoRAGAgent
 from georag.indexer import GeoRAGIndexer
+from georag.seed import seed_index
 
 app = FastAPI(title="GeoRAG API", version="1.0.0")
 
@@ -24,8 +25,8 @@ app.add_middleware(
 
 _executor = ThreadPoolExecutor(max_workers=4)
 _jobs: dict[str, dict] = {}
-
 _agent: Optional[GeoRAGAgent] = None
+
 
 def get_agent() -> GeoRAGAgent:
     global _agent
@@ -35,6 +36,18 @@ def get_agent() -> GeoRAGAgent:
             persist_directory=os.environ.get("CHROMA_DIR", "./chroma_db"),
         )
     return _agent
+
+
+@app.on_event("startup")
+async def startup_event():
+    loop = asyncio.get_event_loop()
+    await loop.run_in_executor(_executor, _auto_seed)
+
+
+def _auto_seed():
+    agent   = get_agent()
+    seed_index(agent.indexer)
+
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
 
@@ -72,6 +85,21 @@ def _run_query(job_id: str, query: str):
 def health():
     return {"status": "ok"}
 
+@app.get("/stats")
+def stats():
+    agent     = get_agent()
+    total     = agent.indexer.collection.count()
+    results   = agent.indexer.collection.get(include=["metadatas"])
+    types     = [m.get("type", "unknown") for m in (results["metadatas"] or [])]
+    n_images  = types.count("image")
+    n_texts   = types.count("text")
+    return {
+        "total_documents": total,
+        "image_count": n_images,
+        "text_count": n_texts,
+        "index_ready": total > 0,
+    }
+
 @app.post("/query", response_model=QueryResponse)
 async def submit_query(req: QueryRequest):
     job_id = str(uuid.uuid4())
@@ -91,9 +119,7 @@ def get_job(job_id: str):
 async def index_text(req: IndexTextRequest):
     indexer = get_agent().indexer
     loop    = asyncio.get_event_loop()
-    await loop.run_in_executor(
-        _executor, indexer.index_text, req.text, req.doc_id
-    )
+    await loop.run_in_executor(_executor, indexer.index_text, req.text, req.doc_id)
     return {"status": "indexed", "doc_id": req.doc_id}
 
 @app.post("/index/image")
@@ -110,6 +136,13 @@ async def index_image(file: UploadFile = File(...)):
     await loop.run_in_executor(_executor, indexer.index_image, tmp_path)
     os.unlink(tmp_path)
     return {"status": "indexed", "filename": file.filename}
+
+@app.post("/index/seed")
+async def reseed():
+    agent = get_agent()
+    loop  = asyncio.get_event_loop()
+    count = await loop.run_in_executor(_executor, lambda: seed_index(agent.indexer, force=True))
+    return {"status": "seeded", "documents_added": count}
 
 @app.get("/search")
 async def search(q: str, n: int = 5):
