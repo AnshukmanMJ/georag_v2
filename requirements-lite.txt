@@ -6,4 +6,3 @@ fastapi
 uvicorn[standard]
 python-multipart
 python-dotenv
-sentence-transformers

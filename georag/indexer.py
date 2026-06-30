@@ -1,11 +1,10 @@
 import os
 import chromadb
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 
-# Lightweight model (~80 MB, fits in Render free tier).
-# GeoCLIP is only loaded when actually processing satellite images.
-_EMBED_MODEL = os.environ.get("EMBED_MODEL", "all-MiniLM-L6-v2")
+# ONNX-based MiniLM — no torch, ~25 MB, ~100 MB RAM. Torch is only
+# loaded lazily when index_image() is called for satellite imagery.
 
 
 class GeoRAGIndexer:
@@ -14,7 +13,7 @@ class GeoRAGIndexer:
         self._geo_model   = None   # lazy — only loaded for image indexing
         self._model_path  = model_path
 
-        self._ef = SentenceTransformerEmbeddingFunction(model_name=_EMBED_MODEL)
+        self._ef = DefaultEmbeddingFunction()
 
         self.client = chromadb.PersistentClient(path=persist_directory)
         self.collection = self.client.get_or_create_collection(
