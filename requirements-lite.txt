@@ -1,7 +1,5 @@
 rank-bm25
 numpy
-langchain
-langchain-openai
 openai
 fastapi
 uvicorn[standard]
