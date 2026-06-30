@@ -1,0 +1,16 @@
+torch
+torchvision
+transformers
+sentence-transformers
+chromadb
+langchain
+langchain-openai
+openai
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+pandas
+tqdm
+requests
+python-dotenv

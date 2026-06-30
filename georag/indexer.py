@@ -2,9 +2,9 @@ import os
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# Set GEORAG_LITE=true in production to use BM25 (no ML deps, ~5 MB RAM).
-# Leave unset locally to use ChromaDB + ONNX embeddings.
-LITE_MODE = os.environ.get("GEORAG_LITE", "false").lower() == "true"
+# BM25 mode is the default. Set GEORAG_FULL=true locally to use
+# ChromaDB + ONNX embeddings for semantic search with satellite images.
+LITE_MODE = os.environ.get("GEORAG_FULL", "false").lower() != "true"
 
 
 class GeoRAGIndexer:
