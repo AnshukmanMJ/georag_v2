@@ -1,5 +1,4 @@
 import os
-from openai import OpenAI
 from langchain.agents import initialize_agent, Tool, AgentType
 from langchain_openai import ChatOpenAI
 from georag.indexer import GeoRAGIndexer
@@ -55,26 +54,37 @@ class GeoRAGAgent:
         """
 
     def _search_images(self, query):
-        results = self.indexer.search(query, n_results=5)
-        formatted = []
-        for i in range(len(results["ids"][0])):
-            if results["metadatas"][0][i]["type"] == "image":
-                doc_id  = results["ids"][0][i]
-                source  = results["metadatas"][0][i]["source"]
-                score   = results["distances"][0][i]
-                formatted.append(f"[Image ID: {doc_id}] (Score: {score:.4f}): [Visual context from {source}]")
-        return "\n".join(formatted) if formatted else "No relevant visual context found."
+        try:
+            results = self.indexer.search(query, n_results=5)
+            ids       = results.get("ids", [[]])[0]
+            metadatas = results.get("metadatas", [[]])[0]
+            distances = results.get("distances", [[]])[0]
+            formatted = []
+            for i, meta in enumerate(metadatas):
+                if meta.get("type") == "image":
+                    formatted.append(
+                        f"[Image ID: {ids[i]}] (Score: {distances[i]:.4f}): [Visual context from {meta.get('source', 'unknown')}]"
+                    )
+            return "\n".join(formatted) if formatted else "No relevant visual context found."
+        except Exception as e:
+            return f"Image retrieval error: {e}"
 
     def _search_text(self, query):
-        results = self.indexer.search(query, n_results=5)
-        formatted = []
-        for i in range(len(results["ids"][0])):
-            if results["metadatas"][0][i]["type"] == "text":
-                doc_id  = results["ids"][0][i]
-                content = results["documents"][0][i]
-                score   = results["distances"][0][i]
-                formatted.append(f"[Document ID: {doc_id}] (Score: {score:.4f}): {content}")
-        return "\n".join(formatted) if formatted else "No relevant textual context found."
+        try:
+            results   = self.indexer.search(query, n_results=5)
+            ids       = results.get("ids", [[]])[0]
+            documents = results.get("documents", [[]])[0]
+            metadatas = results.get("metadatas", [[]])[0]
+            distances = results.get("distances", [[]])[0]
+            formatted = []
+            for i, meta in enumerate(metadatas):
+                if meta.get("type") == "text":
+                    formatted.append(
+                        f"[Document ID: {ids[i]}] (Score: {distances[i]:.4f}): {documents[i]}"
+                    )
+            return "\n".join(formatted) if formatted else "No relevant textual context found."
+        except Exception as e:
+            return f"Text retrieval error: {e}"
 
     def run(self, user_query):
         prompt = f"{self.system_prompt}\n\nUser Input: {user_query}"
