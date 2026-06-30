@@ -13,4 +13,6 @@ services:
         value: models/georag_model.pth
       - key: ALLOWED_ORIGINS
         sync: false
+      - key: GEORAG_LITE
+        value: "true"
     autoDeploy: true

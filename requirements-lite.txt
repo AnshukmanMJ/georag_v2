@@ -1,4 +1,5 @@
-chromadb
+rank-bm25
+numpy
 langchain
 langchain-openai
 openai

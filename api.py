@@ -123,9 +123,8 @@ def health():
 @app.get("/stats")
 def stats():
     agent   = get_agent()
-    total   = agent.indexer.collection.count()
-    result  = agent.indexer.collection.get(include=["metadatas"])
-    types   = [m.get("type", "unknown") for m in (result["metadatas"] or [])]
+    total   = agent.indexer.count()
+    types   = [m.get("type", "unknown") for m in agent.indexer.get_all_metadata()]
     return {
         "total_documents": total,
         "image_count":     types.count("image"),

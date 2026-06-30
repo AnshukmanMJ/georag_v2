@@ -15,7 +15,7 @@ SEED_DOCUMENTS = [
 
 
 def seed_index(indexer, force=False):
-    existing = indexer.collection.count()
+    existing = indexer.count()
     if existing > 0 and not force:
         print(f"Index already contains {existing} documents — skipping seed.")
         return existing
