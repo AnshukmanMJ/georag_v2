@@ -1,0 +1,9 @@
+chromadb
+langchain
+langchain-openai
+openai
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+sentence-transformers
