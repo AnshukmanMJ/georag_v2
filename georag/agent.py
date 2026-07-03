@@ -16,7 +16,7 @@ class GeoRAGAgent:
         )
 
     def _retrieve(self, query: str) -> str:
-        results   = self.indexer.search(query, n_results=5)
+        results   = self.indexer.search(query, n_results=8)
         ids       = results.get("ids",       [[]])[0]
         documents = results.get("documents", [[]])[0]
         metadatas = results.get("metadatas", [[]])[0]
