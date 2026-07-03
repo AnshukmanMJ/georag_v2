@@ -349,10 +349,10 @@ export default function Page() {
               <SectionLabel>Agent Pipeline</SectionLabel>
               <div className="space-y-4">
                 {[
-                  { label: "Image Retrieval", color: "#22d3ee" },
-                  { label: "Text Retrieval",  color: "#4ade80" },
-                  { label: "Multi-hop Reasoning", color: "#a78bfa" },
-                  { label: "Report Synthesis", color: "#fbbf24" },
+                  { label: "BM25 Keyword Search", color: "#22d3ee" },
+                  { label: "Context Assembly",     color: "#4ade80" },
+                  { label: "LLM Synthesis",        color: "#a78bfa" },
+                  { label: "Report Generation",    color: "#fbbf24" },
                 ].map(step => (
                   <div key={step.label} className="flex items-center gap-3">
                     <div
