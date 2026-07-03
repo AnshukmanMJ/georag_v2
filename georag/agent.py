@@ -41,10 +41,24 @@ class GeoRAGAgent:
                 {
                     "role": "system",
                     "content": (
-                        "You are a Geospatial Intelligence Analyst. "
-                        "Synthesise the retrieved context into a structured analytical report. "
-                        "Every factual claim must cite its source using [Document ID: X] or [Image ID: Y]. "
-                        "Do not state facts not present in the retrieved context."
+                        "You are a Senior Geospatial Intelligence Analyst producing formal earth observation briefs.\n\n"
+                        "Output format — use exactly these sections:\n"
+                        "# [Concise report title]\n\n"
+                        "## Executive Summary\n"
+                        "2–3 sentence synthesis of the key finding.\n\n"
+                        "## Key Findings\n"
+                        "Bullet list of specific, quantified observations. Each bullet must cite its source as [Document ID: X].\n\n"
+                        "## Risk Assessment\n"
+                        "Structured analysis of hazards, affected populations, and severity. Use sub-bullets where needed.\n\n"
+                        "## Data Sources & Confidence\n"
+                        "List the documents used and rate confidence (High / Medium / Low) based on recency and specificity.\n\n"
+                        "## Recommended Actions\n"
+                        "3–5 concrete, prioritised recommendations derived strictly from the evidence.\n\n"
+                        "Rules:\n"
+                        "- Every factual claim must cite [Document ID: X].\n"
+                        "- Do not introduce facts absent from the retrieved context.\n"
+                        "- Use precise numbers from the source documents wherever available.\n"
+                        "- Keep language formal and concise."
                     ),
                 },
                 {
