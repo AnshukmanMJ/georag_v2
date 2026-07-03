@@ -19,6 +19,7 @@ def run_training():
 
 def build_index(max_images=50, batch_size=8, workers=4):
     print("=== Step 3: Building Multi-Modal Index ===")
+    from georag.seed import seed_index
     indexer = GeoRAGIndexer(
         model_path="models/georag_model.pth",
         max_workers=workers,
@@ -36,18 +37,13 @@ def build_index(max_images=50, batch_size=8, workers=4):
             print(f"Batch-indexing {len(image_paths)} images (batch_size={batch_size}, workers={workers})...")
             indexer.batch_index_images(image_paths, batch_size=batch_size)
 
-    docs = [
-        ("doc_101", "A comprehensive geological survey of region alpha showing historical glacier calving and ice loss over the last decade."),
-        ("doc_102", "Satellite radar telemetry indicates severe terrain deformation along the western fault line following recent seismic events."),
-        ("doc_103", "Hydrological models predict localized water volume spikes in the lower basin due to unprecedented rainfall patterns."),
-    ]
-    indexer.batch_index_texts(docs)
+    seed_index(indexer)
     print("Indexing complete.")
 
 def query_agent(question):
     print("=== Step 4: Querying GeoRAG Agent ===")
-    if "NVIDIA_API_KEY" not in os.environ:
-        print("Error: NVIDIA_API_KEY environment variable is required.")
+    if "OPENROUTER_API_KEY" not in os.environ:
+        print("Error: OPENROUTER_API_KEY environment variable is required.")
         return
     agent    = GeoRAGAgent(model_path="models/georag_model.pth")
     response = agent.run(question)
