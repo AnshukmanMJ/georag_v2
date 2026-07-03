@@ -165,6 +165,12 @@ export default function Page() {
   const poll = useCallback(async (id: string) => {
     try {
       const res  = await fetch(`${API_URL}/query/${id}`, { headers: { "X-Api-Key": API_KEY } });
+      if (res.status === 404) {
+        stopPolling();
+        setError("Query session lost — server restarted. Please try again.");
+        setPhase("idle");
+        return;
+      }
       if (!res.ok) return;
       const data: JobResult = await res.json();
       setJob(data);
