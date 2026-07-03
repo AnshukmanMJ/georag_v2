@@ -23,6 +23,7 @@ interface JobResult {
 // ── Config ───────────────────────────────────────────────────────────────────
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API_KEY = process.env.NEXT_PUBLIC_API_KEY ?? "";
 
 const EXAMPLE_QUERIES = [
   "Analyze glacial melt patterns and downstream flooding risk",
@@ -163,7 +164,7 @@ export default function Page() {
 
   const poll = useCallback(async (id: string) => {
     try {
-      const res  = await fetch(`${API_URL}/query/${id}`);
+      const res  = await fetch(`${API_URL}/query/${id}`, { headers: { "X-Api-Key": API_KEY } });
       if (!res.ok) return;
       const data: JobResult = await res.json();
       setJob(data);
@@ -184,7 +185,7 @@ export default function Page() {
     try {
       const res = await fetch(`${API_URL}/query`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
         body: JSON.stringify({ query: query.trim() }),
       });
 

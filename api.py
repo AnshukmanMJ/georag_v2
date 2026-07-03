@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from georag.agent import GeoRAGAgent
@@ -18,6 +19,8 @@ from georag.seed import seed_index
 # ── Config ────────────────────────────────────────────────────────────────────
 
 _ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",")]
+_API_KEY         = os.environ.get("API_KEY", "")
+_PUBLIC_PATHS    = {"/health", "/stats", "/docs", "/openapi.json"}
 _MAX_QUERY_LEN   = 1000
 _MAX_FILE_BYTES  = 10 * 1024 * 1024   # 10 MB
 _ALLOWED_EXTS    = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
@@ -30,8 +33,16 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-Api-Key"],
 )
+
+
+@app.middleware("http")
+async def api_key_middleware(request: Request, call_next):
+    if _API_KEY and request.url.path not in _PUBLIC_PATHS:
+        if request.headers.get("X-Api-Key") != _API_KEY:
+            return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
+    return await call_next(request)
 
 # ── Shared state ─────────────────────────────────────────────────────────────
 
