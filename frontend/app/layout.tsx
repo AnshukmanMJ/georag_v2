@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Market Intel — Competitive Intelligence Research",
+  title: "GeoRAG — Geospatial Intelligence",
   description:
-    "Multi-agent competitive intelligence platform. Research any company with AI-powered analysis across financials, patents, news, and competitive landscape.",
+    "Multi-modal geospatial RAG platform. Query a knowledge base built from satellite imagery and earth observation reports, powered by Llama 3.1 8B via OpenRouter.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
