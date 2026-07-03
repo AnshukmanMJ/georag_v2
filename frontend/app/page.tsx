@@ -23,7 +23,6 @@ interface JobResult {
 // ── Config ───────────────────────────────────────────────────────────────────
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const API_KEY = process.env.NEXT_PUBLIC_API_KEY ?? "";
 
 const EXAMPLE_QUERIES = [
   "Analyze glacial melt patterns and downstream flooding risk",
@@ -164,7 +163,7 @@ export default function Page() {
 
   const poll = useCallback(async (id: string) => {
     try {
-      const res  = await fetch(`${API_URL}/query/${id}`, { headers: { "X-Api-Key": API_KEY } });
+      const res  = await fetch(`${API_URL}/query/${id}`);
       if (res.status === 404) {
         stopPolling();
         setError("Query session lost — server restarted. Please try again.");
@@ -191,7 +190,7 @@ export default function Page() {
     try {
       const res = await fetch(`${API_URL}/query`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: query.trim() }),
       });
 

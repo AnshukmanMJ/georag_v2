@@ -3,7 +3,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
   "env": {
-    "NEXT_PUBLIC_API_URL": "https://georag-v2.onrender.com",
-    "NEXT_PUBLIC_API_KEY": "35d9aa78c790873372206f251adc37cc9b9c14e4"
+    "NEXT_PUBLIC_API_URL": "https://georag-v2.onrender.com"
   }
 }
