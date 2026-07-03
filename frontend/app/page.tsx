@@ -196,8 +196,9 @@ export default function Page() {
   const [error,   setError]   = useState<string | null>(null);
   const [stats,   setStats]   = useState<IndexStats | null>(null);
 
-  const pollRef  = useRef<ReturnType<typeof setInterval> | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollRef    = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerRef   = useRef<ReturnType<typeof setInterval> | null>(null);
+  const TIMEOUT_S  = 120;
 
   const stopPolling = useCallback(() => {
     if (pollRef.current)  clearInterval(pollRef.current);
@@ -233,7 +234,16 @@ export default function Page() {
       if (data.status !== "running") {
         stopPolling();
         setPhase("done");
+        return;
       }
+      setElapsed(prev => {
+        if (prev >= TIMEOUT_S) {
+          stopPolling();
+          setError("Analysis timed out after 2 minutes — try again.");
+          setPhase("idle");
+        }
+        return prev;
+      });
     } catch { /* retry next tick */ }
   }, [stopPolling]);
 
@@ -424,7 +434,7 @@ export default function Page() {
                 ))}
               </div>
               <p className="text-[11px] text-[#333] mono mt-6 text-center">
-                Typical completion: 30 – 90 seconds
+                Typical completion: 30 – 90 s · timeout: 2 min
               </p>
             </div>
           </div>
