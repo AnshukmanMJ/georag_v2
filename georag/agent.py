@@ -3,7 +3,7 @@ from openai import OpenAI
 from georag.indexer import GeoRAGIndexer
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-MODEL               = os.environ.get("LLM_MODEL", "meta-llama/llama-3.3-70b-instruct")
+MODEL               = os.environ.get("LLM_MODEL", "google/gemini-2.0-flash-001")
 
 
 class GeoRAGAgent:
@@ -81,7 +81,7 @@ class GeoRAGAgent:
                 },
             ],
             temperature=0.1,
-            max_tokens=4096,
+            max_tokens=2048,
         )
 
         return response.choices[0].message.content
