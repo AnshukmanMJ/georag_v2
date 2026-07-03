@@ -78,11 +78,45 @@ function renderInline(text: string): React.ReactNode {
   });
 }
 
+function GeoTable({ rows }: { rows: string[][] }) {
+  if (rows.length < 2) return null;
+  const headers = rows[0];
+  const body    = rows.slice(2); // skip separator row
+  return (
+    <div className="overflow-x-auto mb-6 rounded-lg border border-[#1e1e1e]">
+      <table className="w-full text-[12px] mono border-collapse">
+        <thead>
+          <tr className="border-b border-[#1e1e1e] bg-[#0a0a0a]">
+            {headers.map((h, i) => (
+              <th key={i} className="px-3 py-2 text-left text-[#22d3ee] font-semibold uppercase tracking-wider whitespace-nowrap">
+                {h.trim()}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((row, ri) => (
+            <tr key={ri} className="border-b border-[#141414] hover:bg-[#0f0f0f] transition-colors">
+              {row.map((cell, ci) => (
+                <td key={ci} className="px-3 py-2 text-[#888] leading-relaxed align-top">
+                  {renderInline(cell.trim())}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function GeoReport({ content }: { content: string }) {
   const lines = content.split("\n");
   const elements: React.ReactNode[] = [];
-  let listBuf: React.ReactNode[] = [];
-  let listKey = 0;
+  let listBuf:  React.ReactNode[] = [];
+  let tableBuf: string[][]        = [];
+  let listKey  = 0;
+  let tableKey = 0;
 
   function flushList() {
     if (!listBuf.length) return;
@@ -94,9 +128,24 @@ function GeoReport({ content }: { content: string }) {
     listBuf = [];
   }
 
+  function flushTable() {
+    if (!tableBuf.length) return;
+    elements.push(<GeoTable key={`tbl-${tableKey++}`} rows={tableBuf} />);
+    tableBuf = [];
+  }
+
   lines.forEach((line, idx) => {
     const t   = line.trim();
     const key = `ln-${idx}`;
+
+    if (t.startsWith("|")) {
+      flushList();
+      tableBuf.push(t.split("|").slice(1, -1));
+      return;
+    }
+
+    flushTable();
+
     if (t.startsWith("# ") && !t.startsWith("## ")) {
       flushList();
       elements.push(<h1 key={key} className="text-2xl font-bold text-[#efefef] mb-4 mt-2">{renderInline(t.slice(2))}</h1>);
@@ -106,6 +155,13 @@ function GeoReport({ content }: { content: string }) {
     } else if (t.startsWith("### ")) {
       flushList();
       elements.push(<h3 key={key} className="text-sm font-semibold text-[#ccc] mt-4 mb-2">{renderInline(t.slice(4))}</h3>);
+    } else if (/^\d+\.\s/.test(t)) {
+      listBuf.push(
+        <span className="flex gap-2 text-[13px] text-[#888] leading-relaxed">
+          <span className="text-[#22d3ee] shrink-0 mono mt-[2px]">{t.match(/^\d+/)![0]}.</span>
+          <span>{renderInline(t.replace(/^\d+\.\s/, ""))}</span>
+        </span>
+      );
     } else if (t.startsWith("- ") || t.startsWith("* ")) {
       listBuf.push(
         <span className="flex gap-2 text-[13px] text-[#888] leading-relaxed">
@@ -125,6 +181,7 @@ function GeoReport({ content }: { content: string }) {
   });
 
   flushList();
+  flushTable();
   return <div>{elements}</div>;
 }
 
