@@ -29,13 +29,6 @@ _MAX_SEARCH_N    = 20
 
 app = FastAPI(title="GeoRAG API", version="1.0.0")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_ALLOWED_ORIGINS,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "Authorization", "X-Api-Key"],
-)
-
 
 @app.middleware("http")
 async def api_key_middleware(request: Request, call_next):
@@ -43,14 +36,18 @@ async def api_key_middleware(request: Request, call_next):
         return await call_next(request)
     if _API_KEY and request.url.path not in _PUBLIC_PATHS:
         if request.headers.get("X-Api-Key") != _API_KEY:
-            origin = request.headers.get("origin", "")
-            allow  = origin if (origin in _ALLOWED_ORIGINS or "*" in _ALLOWED_ORIGINS) else ""
-            return JSONResponse(
-                status_code=401,
-                content={"detail": "Invalid or missing API key"},
-                headers={"Access-Control-Allow-Origin": allow or "*"},
-            )
+            return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
     return await call_next(request)
+
+
+# CORSMiddleware registered last so it wraps everything and adds CORS headers
+# to all responses — including 401s from api_key_middleware above.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization", "X-Api-Key"],
+)
 
 # ── Shared state ─────────────────────────────────────────────────────────────
 
