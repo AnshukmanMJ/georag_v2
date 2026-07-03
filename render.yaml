@@ -7,14 +7,8 @@ services:
     envVars:
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: CHROMA_DIR
-        value: ./chroma_db
-      - key: MODEL_PATH
-        value: models/georag_model.pth
       - key: ALLOWED_ORIGINS
         value: "https://georag-v2.vercel.app"
       - key: API_KEY
         sync: false
-      - key: GEORAG_LITE
-        value: "true"
     autoDeploy: true
