@@ -3,7 +3,7 @@ from openai import OpenAI
 from georag.indexer import GeoRAGIndexer
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-MODEL               = os.environ.get("LLM_MODEL", "meta-llama/llama-3.1-8b-instruct")
+MODEL               = os.environ.get("LLM_MODEL", "meta-llama/llama-3.3-70b-instruct")
 
 
 class GeoRAGAgent:
