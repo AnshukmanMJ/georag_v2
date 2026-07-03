@@ -1,7 +1,13 @@
 import os
-import pandas as pd
-from datasets import load_dataset
-from PIL import Image
+
+try:
+    import pandas as pd
+    from datasets import load_dataset
+    from PIL import Image
+except ImportError:
+    raise SystemExit(
+        "ML dependencies missing. Run: pip install -r requirements-dev.txt"
+    )
 
 def download_and_prepare_bigearthnet(base_dir="data/bigearthnet", num_samples=500):
     """
