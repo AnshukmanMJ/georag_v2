@@ -43,7 +43,13 @@ async def api_key_middleware(request: Request, call_next):
         return await call_next(request)
     if _API_KEY and request.url.path not in _PUBLIC_PATHS:
         if request.headers.get("X-Api-Key") != _API_KEY:
-            return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
+            origin = request.headers.get("origin", "")
+            allow  = origin if (origin in _ALLOWED_ORIGINS or "*" in _ALLOWED_ORIGINS) else ""
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid or missing API key"},
+                headers={"Access-Control-Allow-Origin": allow or "*"},
+            )
     return await call_next(request)
 
 # ── Shared state ─────────────────────────────────────────────────────────────
