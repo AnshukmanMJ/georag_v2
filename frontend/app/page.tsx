@@ -297,7 +297,7 @@ export default function Page() {
             GEORAG
           </button>
           <div className="hidden sm:flex items-center gap-2">
-            {(["Multi-Modal", "Gemini 2.0 Flash", "BM25", "BigEarthNet"] as const).map((t, i) => (
+            {(["Multi-Modal", "Llama 3.1 8B", "BM25", "BigEarthNet"] as const).map((t, i) => (
               <Tag key={t} color={["#22d3ee", "#a78bfa", "#4ade80", "#fbbf24"][i]}>{t}</Tag>
             ))}
           </div>
@@ -311,14 +311,14 @@ export default function Page() {
           <div className="fade-up max-w-2xl mx-auto">
             <div className="mb-10 text-center">
               <div className="flex justify-center gap-2 mb-5 flex-wrap">
-                {(["Geospatial RAG", "Satellite Imagery", "Gemini 2.0 Flash", "Multi-Hop Reasoning"] as const).map((t, i) => (
+                {(["Geospatial RAG", "Satellite Imagery", "Llama 3.1 8B", "Multi-Hop Reasoning"] as const).map((t, i) => (
                   <Tag key={t} color={["#22d3ee", "#4ade80", "#a78bfa", "#fbbf24"][i]}>{t}</Tag>
                 ))}
               </div>
               <h1 className="text-3xl font-bold tracking-tight mb-3">GeoRAG Intelligence</h1>
               <p className="text-[#555] text-sm leading-relaxed max-w-lg mx-auto">
                 Query a multi-modal geospatial knowledge base built from satellite imagery and
-                earth observation reports. Powered by Gemini 2.0 Flash via OpenRouter.
+                earth observation reports. Powered by Llama 3.1 8B via OpenRouter.
               </p>
             </div>
 
@@ -506,7 +506,7 @@ export default function Page() {
       <footer className="border-t border-[#141414] mt-20 py-6">
         <div className="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[11px] mono text-[#2a2a2a]">
-            georag · gemini-2.0-flash · bm25 · next.js 14
+            georag · llama-3.1-8b · bm25 · next.js 14
           </p>
           <div className="flex gap-2 flex-wrap justify-center">
             {(["Satellite", "Multi-Modal", "RAG", "Geospatial"] as const).map((t, i) => (

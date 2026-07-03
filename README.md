@@ -1,11 +1,11 @@
 # GeoRAG: Geospatial Retrieval-Augmented Generation
 
-> A production RAG system for earth observation analysis — combining BM25 keyword retrieval over a curated satellite-imagery knowledge base with Gemini 2.0 Flash to generate structured, citation-grounded intelligence briefs across 15 geospatial hazard domains.
+> A production RAG system for earth observation analysis — combining BM25 keyword retrieval over a curated satellite-imagery knowledge base with Llama 3.1 8B to generate structured, citation-grounded intelligence briefs across 15 geospatial hazard domains.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat&logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-14.2.29-black?style=flat&logo=next.js&logoColor=white)
-![OpenRouter](https://img.shields.io/badge/OpenRouter-Gemini_2.0_Flash-4285F4?style=flat)
+![OpenRouter](https://img.shields.io/badge/OpenRouter-Llama_3.1_8B-a78bfa?style=flat)
 ![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat)
 ![Vercel](https://img.shields.io/badge/Frontend-Vercel-black?style=flat&logo=vercel)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat)
@@ -48,7 +48,7 @@ User query
                        │
                        ▼
 ┌──────────────────────────────────────────────────────┐
-│  Gemini 2.0 Flash  (OpenRouter)                         │
+│  Llama 3.1 8B  (OpenRouter)                         │
 │  temperature=0.1 · max_tokens=2048                   │
 │  Strict citation rules — no hallucinated facts       │
 └──────────────────────┬───────────────────────────────┘
@@ -127,7 +127,7 @@ GeoRAG/
 ├── runtime.txt             Python 3.11.0
 │
 ├── georag/
-│   ├── agent.py            GeoRAGAgent — BM25 retrieval + Gemini 2.0 Flash synthesis
+│   ├── agent.py            GeoRAGAgent — BM25 retrieval + Llama 3.1 8B synthesis
 │   ├── indexer.py          Dual-mode indexer: BM25 (default) or ChromaDB (GEORAG_FULL=true)
 │   ├── seed.py             32 curated geospatial documents across 15 hazard domains
 │   ├── models.py           GeoCLIP dual-encoder — ViT-Base + all-mpnet-base-v2
@@ -243,7 +243,7 @@ All write endpoints validate input size (10 MB file cap, 1000 char query cap, al
 |---|---|---|---|
 | `OPENROUTER_API_KEY` | Yes | — | OpenRouter API key |
 | `ALLOWED_ORIGINS` | No | `*` | Comma-separated CORS origins |
-| `LLM_MODEL` | No | `google/gemini-2.0-flash-001` | Override LLM model slug |
+| `LLM_MODEL` | No | `google/meta-llama/llama-3.1-8b-instruct:free` | Override LLM model slug |
 | `GEORAG_FULL` | No | `false` | Set `true` to use ChromaDB instead of BM25 |
 
 ---
