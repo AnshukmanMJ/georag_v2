@@ -39,6 +39,8 @@ app.add_middleware(
 
 @app.middleware("http")
 async def api_key_middleware(request: Request, call_next):
+    if request.method == "OPTIONS":
+        return await call_next(request)
     if _API_KEY and request.url.path not in _PUBLIC_PATHS:
         if request.headers.get("X-Api-Key") != _API_KEY:
             return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
