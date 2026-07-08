@@ -15,8 +15,8 @@ class GeoRAGAgent:
             base_url=OPENROUTER_BASE_URL,
         )
 
-    def _retrieve(self, query: str) -> str:
-        results   = self.indexer.search(query, n_results=8)
+    def _retrieve(self, query: str, n_results: int = 8) -> str:
+        results   = self.indexer.search(query, n_results=n_results)
         ids       = results.get("ids",       [[]])[0]
         documents = results.get("documents", [[]])[0]
         metadatas = results.get("metadatas", [[]])[0]
@@ -32,8 +32,8 @@ class GeoRAGAgent:
 
         return "\n\n".join(parts) if parts else "No relevant context found in the knowledge base."
 
-    def run(self, user_query: str) -> str:
-        context = self._retrieve(user_query)
+    def run(self, user_query: str, n_results: int = 8) -> str:
+        context = self._retrieve(user_query, n_results=n_results)
 
         response = self._client.chat.completions.create(
             model=MODEL,

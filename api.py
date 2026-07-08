@@ -103,9 +103,9 @@ class IndexTextRequest(BaseModel):
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
-def _run_query(job_id: str, query: str):
+def _run_query(job_id: str, query: str, n_results: int = 8):
     try:
-        response = get_agent().run(query)
+        response = get_agent().run(query, n_results=n_results)
         with _jobs_lock:
             _jobs[job_id].update({"status": "completed", "response": response, "error": None})
     except Exception as e:
@@ -145,7 +145,7 @@ async def submit_query(req: QueryRequest):
             "created_at": time.time(),
         }
     loop = asyncio.get_running_loop()
-    loop.run_in_executor(_executor, _run_query, job_id, req.query)
+    loop.run_in_executor(_executor, _run_query, job_id, req.query, req.n_results)
     return QueryResponse(job_id=job_id, status="running")
 
 
